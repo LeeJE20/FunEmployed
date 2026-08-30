@@ -1,5 +1,5 @@
 # Fun Employed
-
+👉 **[🎮 Play](https://leeje20.github.io/FunEmployed/)**
 직업 카드와 지원자 특성 카드를 무작위로 뽑아 즉흥 면접을 진행하는 정적 웹 게임입니다.
 
 ## 실행 방법
