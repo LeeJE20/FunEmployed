@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Fun Employed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Song+Myung&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- ===================== Setup screen ===================== -->
+  <section id="screen-setup" class="screen">
+    <div class="setup-wrap">
+      <div class="seal-badge" role="img" aria-label="Interview ticket">
+        <span class="ticket-star" aria-hidden="true">★</span>
+      </div>
+      <h1 class="brand-title" id="brand-title">Fun Employed</h1>
+      <p class="brand-sub">Draw a job. Draw a candidate. Run the interview.</p>
+
+      <form id="setup-form" class="setup-card">
+        <div class="setup-row">
+          <div class="setup-field">
+            <label for="input-n">Number of Job cards <span class="hint">(1-5)</span></label>
+            <input type="number" id="input-n" min="1" max="5" value="1" required />
+          </div>
+          <div class="setup-field">
+            <label for="input-m">Number of Trait cards <span class="hint">(1-5)</span></label>
+            <input type="number" id="input-m" min="1" max="5" value="3" required />
+          </div>
+        </div>
+
+        <div class="setup-row">
+          <label class="toggle-field">
+            <input type="checkbox" id="input-dup-main" />
+            <span>Allow Job cards to repeat across rounds</span>
+          </label>
+        </div>
+        <div class="setup-row">
+          <label class="toggle-field">
+            <input type="checkbox" id="input-dup-sub" />
+            <span>Allow Trait cards to repeat across rounds</span>
+          </label>
+        </div>
+
+        <p id="setup-warning" class="setup-warning hidden"></p>
+
+        <button type="submit" id="btn-start" class="btn btn-primary btn-large">Start Interviews</button>
+        <button type="button" id="btn-how-to-play" class="btn btn-setup-help">How to Play</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================== Game screen ===================== -->
+  <section id="screen-game" class="screen">
+    <div class="game-header">
+      <div class="round-seal"><span id="round-number">1</span></div>
+      <div class="game-header-info">
+        <div class="round-status">
+          <div class="game-title">ROUND <span id="round-number-text">1</span></div>
+          <div class="redraw-counters">
+            <span class="counter counter-main">Job redraws: <strong id="count-redraw-main">0</strong></span>
+            <span class="counter counter-sub">Trait redraws: <strong id="count-redraw-sub">0</strong></span>
+          </div>
+        </div>
+        <div class="round-timer" aria-label="Round timer">
+          <span class="timer-label">TIME</span>
+          <time id="round-timer-value" datetime="PT0M0S" aria-live="polite">00:00</time>
+          <button type="button" id="btn-timer-toggle" class="btn btn-timer">Start</button>
+        </div>
+      </div>
+      <div class="game-actions">
+        <button type="button" id="btn-next-round" class="btn btn-primary">Next Round</button>
+        <button type="button" id="btn-end-game" class="btn btn-ghost">End Game</button>
+      </div>
+    </div>
+
+    <div class="card-section card-section-main">
+      <div class="card-section-heading">
+        <div class="card-section-label label-main">JOB</div>
+        <button type="button" id="btn-redraw-main" class="btn btn-outline-main">Redraw Job</button>
+      </div>
+      <div id="main-cards" class="card-row"></div>
+    </div>
+
+    <div class="card-section card-section-sub">
+      <div class="card-section-heading">
+        <div class="card-section-label label-sub">CANDIDATE TRAITS</div>
+        <button type="button" id="btn-redraw-sub" class="btn btn-outline-sub">Redraw Traits</button>
+      </div>
+      <div id="sub-cards" class="card-row"></div>
+    </div>
+  </section>
+
+  <!-- ===================== Result screen ===================== -->
+  <section id="screen-result" class="screen">
+    <h1 class="brand-title small">Past Rounds</h1>
+    <div class="result-summary">
+      <span><strong id="result-rounds">0</strong> Rounds Played</span>
+      <span>Job redraws: <strong id="result-redraw-main">0</strong></span>
+      <span>Trait redraws: <strong id="result-redraw-sub">0</strong></span>
+    </div>
+    <div id="history-list" class="history-list"></div>
+    <button type="button" id="btn-restart" class="btn btn-primary btn-large">Back to Start</button>
+  </section>
+
+  <!-- ===================== Modal: cards exhausted ===================== -->
+  <div id="modal-exhausted" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <p id="modal-exhausted-text">No cards left to draw.<br/>Restart from the beginning with the same settings?</p>
+      <div class="modal-actions">
+        <button type="button" id="btn-exhausted-restart" class="btn btn-primary">Restart</button>
+        <button type="button" id="btn-exhausted-cancel" class="btn btn-ghost">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== Modal: end confirm ===================== -->
+  <div id="modal-endconfirm" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <p>End the game?</p>
+      <div class="modal-actions">
+        <button type="button" id="btn-endconfirm-yes" class="btn btn-primary">End</button>
+        <button type="button" id="btn-endconfirm-no" class="btn btn-ghost">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== Modal: how to play ===================== -->
+  <div id="modal-how-to-play" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="how-to-play-title">
+    <div class="modal-box how-to-play-box">
+      <h2 id="how-to-play-title">How to Play</h2>
+      <ol class="how-to-play-list">
+        <li>Choose how many Job and Candidate Trait cards to draw, then select <strong>Start Interviews</strong>.</li>
+        <li>Use the Job card and Trait cards together to create a candidate and run an interview.</li>
+        <li>Select <strong>Redraw Job</strong> or <strong>Redraw Traits</strong> to replace only that group of cards.</li>
+        <li>Select <strong>Next Round</strong> for a new candidate, or <strong>End Game</strong> to review every round.</li>
+      </ol>
+      <p class="how-to-play-note">With repeat turned off, any card that has appeared will not be drawn again during this game.</p>
+      <div class="modal-actions">
+        <button type="button" id="btn-how-to-play-close" class="btn btn-primary">Got it</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="data/data.js"></script>
+<script src="assets/js/script.js"></script>
+</body>
+</html>
